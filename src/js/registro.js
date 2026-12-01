@@ -1,15 +1,5 @@
-import "./usuarios-prueba.js";
-
-const CLAVE_USUARIOS = "coffeemod-usuarios";
-
-function obtenerUsuarios() {
-    try {
-        const datos = JSON.parse(localStorage.getItem(CLAVE_USUARIOS));
-        return Array.isArray(datos) ? datos : [];
-    } catch {
-        return [];
-    }
-}
+import { postJSON } from "../services/api.js";
+import { guardarSesion } from "../services/sesion.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const formRegistro = document.querySelector("#form-registro");
@@ -25,8 +15,19 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    // Evita que un texto del servidor se interprete como HTML
+    function escapar(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto ?? "";
+        return div.innerHTML;
+    }
+
+    function mostrarAlerta(tipo, contenido) {
+        divAlertas.innerHTML = `<div class="alert alert-${tipo}" role="alert">${contenido}</div>`;
+    }
+
     if (formRegistro) {
-        formRegistro.addEventListener("submit", (e) => {
+        formRegistro.addEventListener("submit", async (e) => {
             e.preventDefault(); // Evita que se recargue la página
 
             // Capturar valores usando los ID de registro.html
@@ -85,43 +86,38 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // 6. Verificar si el correo ya existe en coffeemod-usuarios
-            const usuarios = obtenerUsuarios();
-            const correoNormalizado = correo.toLowerCase();
-            const correoDuplicado = usuarios.some(
-                (u) => (u.correo || "").toLowerCase() === correoNormalizado
-            );
-
-            if (correoDuplicado) {
-                divAlertas.innerHTML = `
-                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        Ya existe una cuenta registrada con el correo <strong>${correo}</strong>.
-                    </div>
-                `;
-                return;
-            }
-
-            // 7. Armar objeto usuario y guardarlo en localStorage
+            // 6. Mandar el usuario al backend (la contraseña se cifra allá con BCrypt)
             const usuario = {
                 nombre: nombre,
                 correo: correo,
                 telefono: telefono,
                 contrasena: contrasena,
-                rol: "cliente",
-                nivelCafe: document.querySelector('button.cafePro[aria-pressed="true"]')?.textContent.trim() || null
+                nivel: document.querySelector('button.cafePro[aria-pressed="true"]')?.textContent.trim().toLowerCase() || null
             };
 
-            usuarios.push(usuario);
-            localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(usuarios));
+            const boton = formRegistro.querySelector('button[type="submit"]');
+            if (boton) boton.disabled = true;
 
-            console.log("Usuario guardado en coffeemod-usuarios:", JSON.stringify(usuario, null, 2));
+            let respuesta;
+            try {
+                respuesta = await postJSON("/auth/registro", usuario);
+            } catch (error) {
+                console.error(error);
+                mostrarAlerta("danger", "No hay conexión con el servidor. Revisa que el backend esté corriendo.");
+                return;
+            } finally {
+                if (boton) boton.disabled = false;
+            }
 
-            // Alerta de exito
-            divAlertas.innerHTML = `
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    ¡Cuenta creada con éxito!
-                </div>
-            `;
+            if (!respuesta.ok) {
+                mostrarAlerta("warning", escapar(respuesta.datos?.error) || "No se pudo crear la cuenta.");
+                return;
+            }
+
+            // 7. Cuenta creada: se inicia sesión y se manda al inicio
+            guardarSesion(respuesta.datos);
+            mostrarAlerta("success", "¡Cuenta creada con éxito! Te estamos llevando al inicio...");
+            setTimeout(() => { location.href = "../index.html"; }, 1200);
 
             // limpiar el formulario
             formRegistro.reset();

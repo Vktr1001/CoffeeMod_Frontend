@@ -15,9 +15,9 @@ const seccionTienda = [
 ];
 
 const seccionAyuda = [
-  { texto: 'Envíos', href: 'politicas.html' },
-  { texto: 'Garantía', href: 'politicas.html' },
-  { texto: 'Devoluciones', href: 'politicas.html' },
+  { texto: 'Envíos', href: ayuda + 'politicas.html' },
+  { texto: 'Garantía', href: ayuda + 'politicas.html' },
+  { texto: 'Devoluciones', href: ayuda + 'politicas.html' },
   { texto: 'Preguntas frecuentes', href: ayuda + 'faq.html' }
 ];
 
@@ -89,11 +89,11 @@ export function crearFooter() {
             &copy; 2026 COFFEEMOD &nbsp;·&nbsp; 1001 LABS &nbsp;·&nbsp; CDMX
           </p>
           <div class="footer-legales small">
-            <a href="#" class="footer-link-sub">PRIVACIDAD</a>
+            <a href="${ayuda}politicas.html" class="footer-link-sub">PRIVACIDAD</a>
             <span class="text-secondary">&nbsp;·&nbsp;</span>
-            <a href="#" class="footer-link-sub">TÉRMINOS</a>
+            <a href="${ayuda}politicas.html" class="footer-link-sub">TÉRMINOS</a>
             <span class="text-secondary">&nbsp;·&nbsp;</span>
-            <a href="#" class="footer-link-sub">COOKIES</a>
+            <a href="${ayuda}politicas.html" class="footer-link-sub">COOKIES</a>
           </div>
         </div>
       </div>

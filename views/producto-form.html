@@ -25,6 +25,20 @@
         document.documentElement.dataset.theme = 'dark';
       }
     </script>
+    <script>
+      // Solo el administrador puede ver el panel: si no hay sesión de admin, se manda al login
+      (function () {
+        var sesion = null;
+        try {
+          sesion = JSON.parse(sessionStorage.getItem('coffeemod-sesion')) || JSON.parse(localStorage.getItem('coffeemod-sesion'));
+        } catch (e) {
+          sesion = null;
+        }
+        if (!sesion || sesion.rol !== 'administrador') {
+          location.replace('login.html?admin=1');
+        }
+      })();
+    </script>
 </head>
 <body class="d-flex flex-column min-vh-100"> <!-- clases para footer abajo -->
     <div id="header"></div>
@@ -47,7 +61,7 @@
             <!-- header -->
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
                 <h1 class="h2 mb-0">PRODUCTOS</h1>
-                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#productoModal">
+                <button class="btn btn-neutro" data-bs-toggle="modal" data-bs-target="#productoModal">
                     + AGREGAR PRODUCTO
                 </button>
             </div>
@@ -196,7 +210,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button type="button" class="btn btn-danger" id="btnGuardar">GUARDAR</button>
+                    <button type="button" class="btn btn-neutro" id="btnGuardar">GUARDAR</button>
                 </div>
             </div>
         </div>

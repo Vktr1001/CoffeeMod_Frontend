@@ -1,5 +1,6 @@
 import { toggleTheme } from '../js/theme.js';
 import { crearLogo } from './logo.js';
+import { obtenerSesion, esAdmin, cerrarSesion } from '../services/sesion.js';
 
 // si la pagina esta dentro de views/ hay que subir una carpeta
 const base = location.pathname.includes('/views/') ? '../' : './';
@@ -8,24 +9,43 @@ const base = location.pathname.includes('/views/') ? '../' : './';
 const links = [
   { id: 'inicio', texto: 'INICIO', href: base + 'index.html' },
   { id: 'tienda', texto: 'TIENDA', href: base + 'views/productos.html' },
-  { id: 'descubre', texto: 'DESCUBRE', href: '#' },
+  { id: 'faq', texto: 'AYUDA', href: base + 'views/faq.html' },
   { id: 'nosotros', texto: 'NOSOTROS', href: base + 'views/about-us.html' },
   { id: 'contacto', texto: 'CONTACTO', href: base + 'views/contacto.html' }
   
 ];
 
-// menu de CUENTA (por ahora solo el formulario de admin)
-const cuenta = `
-  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">CUENTA</a>
+// Evita que el nombre del usuario se interprete como HTML
+function escapar(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Menú de CUENTA según la sesión:
+// - sin sesión: link para iniciar sesión
+// - comprador: saludo y cerrar sesión
+// - administrador: además el acceso al panel (solo el admin lo ve)
+function crearMenuCuenta() {
+  const sesion = obtenerSesion();
+
+  if (!sesion) {
+    return `<a class="nav-link" href="${base}views/login.html">INICIAR SESIÓN</a>`;
+  }
+
+  const nombre = escapar(sesion.nombre.split(' ')[0]).toUpperCase();
+  const panelAdmin = esAdmin(sesion)
+    ? `<li><h6 class="dropdown-header">ADMINISTRACIÓN</h6></li>
+       <li><a class="dropdown-item" href="${base}views/producto-form.html">Panel de productos</a></li>
+       <li><hr class="dropdown-divider"></li>`
+    : '';
+
+  return `
+  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">HOLA, ${nombre}</a>
   <ul class="dropdown-menu dropdown-menu-end rounded-0">
-    <li><h6 class="dropdown-header">ADMINISTRACIÓN</h6></li>
-    <li><a class="dropdown-item" href="${base}views/producto-form.html">Resumen</a></li>
-    <li><a class="dropdown-item" href="${base}views/producto-form.html">Productos</a></li>
-    <li><a class="dropdown-item" href="${base}views/producto-form.html">Pedidos</a></li>
-    <li><a class="dropdown-item" href="${base}views/producto-form.html">Clientes</a></li>
-    <li><a class="dropdown-item" href="${base}views/producto-form.html">Inventario</a></li>
-    
+    ${panelAdmin}
+    <li><span class="dropdown-item-text small text-secondary">${escapar(sesion.correo)}</span></li>
+    <li><button type="button" class="dropdown-item btn-cerrar-sesion">Cerrar sesión</button></li>
   </ul>`;
+}
 
 // suma los productos del carrito guardado en localStorage
 function contarCarrito() {
@@ -57,10 +77,8 @@ export function crearNavbar(paginaActiva) {
         <a class="navbar-brand nav-logo order-lg-2 m-0" href="${base}index.html" aria-label="CoffeeMod inicio">${crearLogo()}</a>
 
         <ul class="navbar-nav flex-row align-items-center gap-3 gap-lg-4 ms-auto order-lg-3 flex-lg-fill justify-content-lg-end">
-          <li class="nav-item d-none d-lg-block"><a class="nav-link" href="#">BUSCAR</a></li>
-          <li class="nav-item"><a class="nav-link" href="${base}views/login.html">INICIAR SESION</a></li>
-          <li class="nav-item dropdown d-none d-lg-block">${cuenta}</li>
-          <li class="nav-item"><a class="nav-link" href="#">CARRITO ${contador}</a></li>
+          <li class="nav-item dropdown">${crearMenuCuenta()}</li>
+          <li class="nav-item"><a class="nav-link" href="${base}views/productos.html" title="Ir a la tienda">CARRITO ${contador}</a></li>
           
           <!-- Botón de Modo Dark / Light -->
           <li class="nav-item">
@@ -77,8 +95,6 @@ export function crearNavbar(paginaActiva) {
         <div class="collapse navbar-collapse order-lg-1 flex-lg-fill" id="menu">
           <ul class="navbar-nav gap-lg-4 pt-3 pt-lg-0">
             ${menu}
-            <li class="nav-item d-lg-none"><a class="nav-link" href="#">BUSCAR</a></li>
-            <li class="nav-item dropdown d-lg-none">${cuenta}</li>
           </ul>
         </div>
       </div>
@@ -90,4 +106,19 @@ export function crearNavbar(paginaActiva) {
 
 export function inicializarNavbar() {
   document.querySelector('#btn-theme-toggle')?.addEventListener('click', toggleTheme);
+
+  document.querySelectorAll('.btn-cerrar-sesion').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      cerrarSesion();
+      location.href = base + 'index.html';
+    });
+  });
+}
+
+// Vuelve a pintar el contador del carrito (se usa al agregar productos en la tienda)
+export function actualizarContadorCarrito() {
+  const enlace = document.querySelector('.nav-link[title="Ir a la tienda"]');
+  if (!enlace) return;
+  const total = contarCarrito();
+  enlace.innerHTML = 'CARRITO ' + (total > 0 ? `<span class="nav-contador">${total}</span>` : '');
 }

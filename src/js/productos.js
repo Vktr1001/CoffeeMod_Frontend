@@ -1,5 +1,6 @@
 import { filtrarProductos } from './catalogo.js';
 import { obtenerProductos } from '../services/productos.js';
+import { actualizarContadorCarrito } from '../components/navbar.js';
 
 let productos = [];
 let catalogoCargado = false;
@@ -78,6 +79,7 @@ function crearControles(producto, tarjeta) {
   aumentar.setAttribute('aria-label', `Aumentar cantidad de ${producto.nombre}`);
   const agregar = tarjeta.querySelector('.tienda-agregar');
   agregar.disabled = !stock;
+  agregar.dataset.productoId = producto.id;
   agregar.setAttribute('aria-label', stock ? `Agregar ${producto.nombre} al carrito` : `${producto.nombre} agotado`);
   agregar.querySelector('[data-campo="texto-agregar"]').textContent = stock ? 'Agregar' : 'Agotado';
 }
@@ -156,6 +158,46 @@ grid.addEventListener('click', (evento) => {
   const campo = boton.closest('.tienda-cantidad').querySelector('input');
   campo.value = Number(campo.value) + Number(boton.dataset.cantidadPaso);
   actualizarCantidad(campo);
+});
+// Agregar al carrito: se guarda en localStorage y se actualiza el contador del navbar
+function agregarAlCarrito(boton) {
+  const producto = productos.find((p) => String(p.id) === boton.dataset.productoId);
+  if (!producto) return;
+  const campo = boton.closest('.tienda-producto')?.querySelector('input[data-producto-id]');
+  const cantidad = Math.max(1, Number(campo?.value) || 1);
+
+  let carrito = [];
+  try {
+    carrito = JSON.parse(localStorage.getItem('coffeemod-carrito')) || [];
+  } catch {
+    carrito = [];
+  }
+
+  const existente = carrito.find((item) => String(item.id) === String(producto.id));
+  if (existente) {
+    existente.cantidad = Math.min((existente.cantidad || 1) + cantidad, stockDisponible(producto));
+  } else {
+    carrito.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad });
+  }
+
+  try {
+    localStorage.setItem('coffeemod-carrito', JSON.stringify(carrito));
+  } catch (error) {
+    console.error('No se pudo guardar el carrito:', error);
+    return;
+  }
+
+  actualizarContadorCarrito();
+  const texto = boton.querySelector('[data-campo="texto-agregar"]');
+  if (texto) {
+    texto.textContent = 'Agregado ✓';
+    setTimeout(() => { texto.textContent = 'Agregar'; }, 1200);
+  }
+}
+
+grid.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('.tienda-agregar');
+  if (boton && !boton.disabled) agregarAlCarrito(boton);
 });
 grid.addEventListener('input', (evento) => {
   if (evento.target.matches('input[data-producto-id]') && evento.target.value !== '') {
