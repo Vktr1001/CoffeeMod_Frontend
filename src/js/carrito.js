@@ -170,4 +170,6 @@ form.addEventListener('submit', async (evento) => {
   }
 });
 
+// Limpia productos viejos de ejemplo que ya no existen en la base de datos
+guardarCarrito(leerCarrito());
 pintar();
