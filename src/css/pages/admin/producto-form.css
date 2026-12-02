@@ -180,3 +180,15 @@
     color: var(--texto-principal);
     border-color: var(--texto-principal);
 }
+
+/* Las opciones del sidebar ahora son botones que cambian de sección */
+button.side-link {
+    background: none;
+    border: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.estado-pedido {
+    min-width: 9rem;
+}

@@ -200,12 +200,12 @@ document.addEventListener('click', (e) => {
   // Obtenemos el nombre del producto (ya está en el h2)
   const nombre = articulo.querySelector('[data-campo="nombre"]').textContent.trim();
   
-  // Buscamos el producto en el array por nombre
-  const producto = productos.find(p => p.nombre === nombre);
-  
-  if (producto) {
-    // Llenamos el modal con los datos
-    document.getElementById('modalDescripcionLabel').textContent = producto.nombre;
-    document.getElementById('modalDescripcionTexto').textContent = producto.descripcion;
-  }
+  // La descripción viene en la tarjeta (productos de la base de datos);
+  // si no, se busca en los productos de ejemplo por nombre
+  const descripcion = articulo.dataset.descripcion
+    || productos.find(p => p.nombre === nombre)?.descripcion
+    || 'Sin descripción.';
+
+  document.getElementById('modalDescripcionLabel').textContent = nombre;
+  document.getElementById('modalDescripcionTexto').textContent = descripcion;
 });

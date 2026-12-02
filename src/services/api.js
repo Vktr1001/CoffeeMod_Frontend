@@ -18,3 +18,29 @@ export async function postJSON(ruta, cuerpo) {
 
   return { ok: respuesta.ok, status: respuesta.status, datos };
 }
+
+// GET que regresa el JSON o lanza error
+export async function getJSON(ruta) {
+  const respuesta = await fetch(`${API_URL}${ruta}`, { headers: { Accept: 'application/json' } });
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status} en ${ruta}`);
+  return respuesta.json();
+}
+
+// PUT y DELETE con la misma forma de respuesta que postJSON: { ok, status, datos }
+async function enviar(metodo, ruta, cuerpo) {
+  const respuesta = await fetch(`${API_URL}${ruta}`, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
+  });
+  let datos = null;
+  try {
+    datos = await respuesta.json();
+  } catch {
+    datos = null;
+  }
+  return { ok: respuesta.ok, status: respuesta.status, datos };
+}
+
+export const putJSON = (ruta, cuerpo) => enviar('PUT', ruta, cuerpo);
+export const deleteJSON = (ruta) => enviar('DELETE', ruta);

@@ -1,0 +1,80 @@
+/* ==========================================
+   CARRITO
+   ========================================== */
+.carrito-migas a { color: var(--texto-secundario); text-decoration: none; }
+.carrito-migas a:hover { color: var(--texto-principal); }
+
+.carrito-titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.carrito-vacio {
+  border: 1px solid var(--borde-color);
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.carrito-item {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--borde-color);
+}
+
+.carrito-item img,
+.carrito-item .carrito-sin-imagen {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  background: var(--superficie);
+}
+
+.carrito-item h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .25rem; }
+.carrito-precio { font-family: var(--fuente-mono); color: var(--texto-secundario); font-size: .85rem; }
+
+.carrito-cantidad { display: inline-flex; align-items: center; border: 1px solid var(--borde-color); margin-top: .5rem; }
+.carrito-cantidad button {
+  background: none; border: 0; color: var(--texto-principal);
+  width: 2rem; height: 2rem; line-height: 1;
+}
+.carrito-cantidad button:disabled { opacity: .35; }
+.carrito-cantidad span { min-width: 2rem; text-align: center; font-family: var(--fuente-mono); }
+
+.carrito-linea { text-align: right; font-family: var(--fuente-mono); }
+.carrito-quitar {
+  background: none; border: 0; padding: 0; margin-top: .5rem;
+  color: var(--texto-secundario); font-size: .8rem; text-decoration: underline;
+}
+.carrito-quitar:hover { color: var(--oxido); }
+
+.carrito-resumen {
+  border: 1px solid var(--borde-color);
+  background: var(--superficie);
+  padding: 1.5rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.carrito-totales > div { display: flex; justify-content: space-between; margin-bottom: .5rem; }
+.carrito-totales dt { font-weight: 400; color: var(--texto-secundario); }
+.carrito-totales dd { margin: 0; font-family: var(--fuente-mono); }
+.carrito-total { border-top: 1px solid var(--borde-color); padding-top: .75rem; margin-top: .75rem; }
+.carrito-total dt, .carrito-total dd { color: var(--texto-principal); font-weight: 700; font-size: 1.15rem; }
+
+/* Botón neutro (mismo estilo que en el panel de admin) */
+.btn-neutro {
+  background-color: var(--texto-principal);
+  color: var(--bg-principal);
+  border: 1px solid var(--texto-principal);
+  border-radius: 0;
+}
+.btn-neutro:hover,
+.btn-neutro:focus-visible {
+  background-color: transparent;
+  color: var(--texto-principal);
+  border-color: var(--texto-principal);
+}

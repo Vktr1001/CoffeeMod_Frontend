@@ -61,7 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // El administrador va a su panel; el comprador, al inicio
             setTimeout(() => {
-                location.href = esAdmin(datos) ? "producto-form.html" : "../index.html";
+                const volver = new URLSearchParams(location.search).get("volver");
+                if (volver === "carrito") location.href = "carrito.html";
+                else location.href = esAdmin(datos) ? "producto-form.html" : "../index.html";
             }, 800);
         } catch (error) {
             console.error(error);

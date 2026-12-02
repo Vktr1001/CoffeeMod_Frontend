@@ -49,7 +49,12 @@ function crearMenuCuenta() {
 
 // suma los productos del carrito guardado en localStorage
 function contarCarrito() {
-  const carrito = JSON.parse(localStorage.getItem('coffeemod-carrito')) || [];
+  let carrito = [];
+  try {
+    carrito = JSON.parse(localStorage.getItem('coffeemod-carrito')) || [];
+  } catch {
+    carrito = [];
+  }
   let total = 0;
   for (const producto of carrito) {
     total += producto.cantidad || 1;
@@ -78,7 +83,7 @@ export function crearNavbar(paginaActiva) {
 
         <ul class="navbar-nav flex-row align-items-center gap-3 gap-lg-4 ms-auto order-lg-3 flex-lg-fill justify-content-lg-end">
           <li class="nav-item dropdown">${crearMenuCuenta()}</li>
-          <li class="nav-item"><a class="nav-link" href="${base}views/productos.html" title="Ir a la tienda">CARRITO ${contador}</a></li>
+          <li class="nav-item"><a class="nav-link nav-carrito ${paginaActiva === 'carrito' ? 'active' : ''}" href="${base}views/carrito.html">CARRITO ${contador}</a></li>
           
           <!-- Botón de Modo Dark / Light -->
           <li class="nav-item">
@@ -117,7 +122,7 @@ export function inicializarNavbar() {
 
 // Vuelve a pintar el contador del carrito (se usa al agregar productos en la tienda)
 export function actualizarContadorCarrito() {
-  const enlace = document.querySelector('.nav-link[title="Ir a la tienda"]');
+  const enlace = document.querySelector('.nav-carrito');
   if (!enlace) return;
   const total = contarCarrito();
   enlace.innerHTML = 'CARRITO ' + (total > 0 ? `<span class="nav-contador">${total}</span>` : '');

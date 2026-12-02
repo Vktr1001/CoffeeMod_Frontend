@@ -1,179 +1,299 @@
-//datos de ejemplo muestra
-let productos = [
-    { sku: 'SKU-CMD-0042', nombre: 'Orbit', categoria: 'Molino', nivel: 'Avanzado', stock: 12, precio: 12900 },
-    { sku: 'SKU-CMD-0031', nombre: 'Key', categoria: 'Molino', nivel: 'Intermedio', stock: 8, precio: 7450 },
-    { sku: 'SKU-CMD-0017', nombre: 'Pyxis', categoria: 'Báscula', nivel: 'Principiante', stock: 25, precio: 3450 },
-    { sku: 'SKU-CMD-0018', nombre: 'Pearl', categoria: 'Báscula', nivel: 'Intermedio', stock: 0, precio: 4200 },
-    { sku: 'SKU-CMD-0050', nombre: 'Stagg EKG', categoria: 'Hervidor', nivel: 'Principiante', stock: 14, precio: 3900 },
-    { sku: 'SKU-CMD-0103', nombre: 'Huila, Colombia', categoria: 'Café', nivel: 'Principiante', stock: 40, precio: 320 },
-];
+// Panel de administración conectado al backend (Spring Boot + MySQL)
+import { getJSON, postJSON, putJSON, deleteJSON } from '../services/api.js';
 
-// Tarea 8: si ya hay productos guardados en el navegador, usar esos
-const guardados = localStorage.getItem('coffeemod-productos');
-if (guardados) productos = JSON.parse(guardados);
+const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
 
-// Tarea 8: guarda la lista completa en el navegador
-function guardarProductos() {
-    localStorage.setItem('coffeemod-productos', JSON.stringify(productos));
+let productos = [];
+let categorias = [];
+let marcas = [];
+let pedidos = [];
+let usuarios = [];
+let estados = [];
+let editandoId = null; // null = producto nuevo
+
+const modalEl = document.getElementById('productoModal');
+const modal = () => bootstrap.Modal.getOrCreateInstance(modalEl);
+
+function escapar(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto ?? '';
+    return div.innerHTML;
 }
 
-function renderizarTabla() {
-    //selecciona el id de la tabla del html
-    const tbody = document.getElementById('tablaProductos');
-    //limpia tabla
-    tbody.innerHTML = '';
-    
-    //recorrer cada producto: toma el array de productos y recorre uno por uno
-    //por cada producto, ejecuta todo lo que esta dentro de las llaves
-    productos.forEach(producto => {
-        //si el stock del producto es 0, la variable stockClass vale 'stock-cero' y si no, es vacio
-        const stockClass = producto.stock === 0 ? 'stock-cero' : '';
-        //crear fila de producto html
-        const row = `
-            <tr>
-                <td>${producto.sku}</td>
-                <td>${producto.nombre}</td>
-                <td>${producto.categoria}</td>
-                <td>${producto.nivel}</td>
-                <td class="${stockClass}">${producto.stock}</td>
-                <td>$${producto.precio.toLocaleString()}</td>
-                <td>
-                    <button class="btn-editar" onclick="editarProducto('${producto.sku}')">EDITAR</button>
-                    <button class="btn-eliminar" onclick="eliminarProducto('${producto.sku}')">BORRAR</button>
-                </td>
-            </tr>
-        `;
-        //insertar la fila en la tabla "añade esto a lo que ya hay"
-        tbody.innerHTML += row;
+function capitalizar(texto) {
+    return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : '';
+}
+
+function alertaEn(id, tipo, mensaje) {
+    document.getElementById(id).innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>`;
+}
+
+// ===== Secciones (Productos / Pedidos / Clientes) =====
+document.querySelectorAll('[data-seccion]').forEach((boton) => {
+    boton.addEventListener('click', () => mostrarSeccion(boton.dataset.seccion));
+});
+
+function mostrarSeccion(nombre) {
+    document.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== nombre; });
+    document.querySelectorAll('[data-seccion]').forEach((boton) => {
+        boton.classList.toggle('active', boton.dataset.seccion === nombre);
     });
 }
 
-function editarProducto(sku) {
-    //busca que su sku sea igual al sku para guardar todo ese objeto en la variable producto
-    const producto = productos.find(p => p.sku === sku);
-    //comprovar que la variable producto exista
-    if (producto) {
-        //asignar las variables del html con su objeto de js
-        document.getElementById('nombre').value = producto.nombre;
-        document.getElementById('categoria').value = producto.categoria;
-        document.getElementById('precio').value = producto.precio;
-        document.getElementById('stock').value = producto.stock;
-        document.getElementById('nivel').value = producto.nivel;
-        //abrir el modal de bootstrap pasandole el id del html
-        const modal = new bootstrap.Modal(document.getElementById('productoModal'));
-        //hacer que aparezca el modal
-        modal.show();
-    }
+// ===== Resumen =====
+function pintarResumen() {
+    const activos = productos.filter((p) => p.activo !== false);
+    const sinStock = activos.filter((p) => p.stock === 0).length;
+    const ventas = pedidos
+        .filter((p) => p.estado?.nombre !== 'cancelado')
+        .reduce((suma, p) => suma + Number(p.total || 0), 0);
+    const pendientes = pedidos.filter((p) => ['pendiente', 'pagado', 'en proceso'].includes(p.estado?.nombre)).length;
+    const clientes = usuarios.filter((u) => u.rol?.nombre === 'comprador');
+
+    document.getElementById('statVentas').textContent = moneda.format(ventas);
+    document.getElementById('statVentasSub').textContent = `${pedidos.length} PEDIDOS EN TOTAL`;
+    document.getElementById('statPedidos').textContent = pedidos.length;
+    document.getElementById('statPedidosSub').textContent = `${pendientes} POR ENVIAR`;
+    document.getElementById('statProductos').textContent = activos.length;
+    document.getElementById('statProductosSub').textContent = `${sinStock} SIN STOCK`;
+    document.getElementById('statClientes').textContent = clientes.length;
+    document.getElementById('statClientesSub').textContent = `${clientes.filter((u) => u.activo).length} ACTIVOS`;
 }
 
-function eliminarProducto(sku) {
-    if (confirm('¿Estás seguro de eliminar este producto?')) {
+// ===== Productos =====
+function pintarProductos() {
+    const texto = document.getElementById('buscarProducto').value.trim().toLowerCase();
+    const categoriaId = document.getElementById('filtroCategoria').value;
+    const tbody = document.getElementById('tablaProductos');
 
-        //crea un nuevo array con la condicion de guardar todos los productos a excepcion de 
-        //sku eliminado
-        productos = productos.filter(p => p.sku !== sku);
-        guardarProductos();
-        //actualiza la tabla
-        renderizarTabla();
-    }
-}
+    const visibles = productos
+        .filter((p) => p.activo !== false)
+        .filter((p) => !texto || p.nombre.toLowerCase().includes(texto) || (p.sku || '').toLowerCase().includes(texto))
+        .filter((p) => !categoriaId || String(p.categoria?.id) === categoriaId);
 
-// Tarea 8 validacion del formulario
-
-function validarSku(valor) {
-    if (valor === '') return 'El SKU es obligatorio.';
-    // deben ser exactamente 4 números
-    if (!/^[0-9]{4}$/.test(valor)) return 'El SKU deben ser 4 números.';
-    if (productos.some(p => p.sku === 'SKU-CMD-' + valor)) return 'Ya existe un producto con ese SKU.';
-    return '';
-}
-
-function validarNombre(valor) {
-    if (valor === '') return 'El nombre es obligatorio.';
-    if (valor.length < 2) return 'El nombre debe tener al menos 2 letras.';
-    return '';
-}
-
-function validarPrecio(valor) {
-    if (valor === '') return 'El precio es obligatorio.';
-    if (Number(valor) <= 0) return 'El precio debe ser mayor que 0.';
-    return '';
-}
-
-function validarStock(valor) {
-    if (valor === '') return 'El stock es obligatorio.';
-    if (Number(valor) < 0 || !Number.isInteger(Number(valor))) return 'El stock debe ser un número entero de 0 o más.';
-    return '';
-}
-
-function validarImagen(valor) {
-    // la imagen es opcional, pero si la escriben debe ser un link
-    if (valor !== '' && !valor.startsWith('http')) return 'La imagen debe ser un link que empiece con http.';
-    return '';
-}
-
-// Tarea 8: muestra una alerta de Bootstrap 
-
-function mostrarAlerta(tipo, mensaje) {
-    const alerta = document.getElementById('alertaProducto');
-    alerta.innerHTML = `
-        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
-            ${mensaje}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `;
-}
-
-document.getElementById('btnGuardar').addEventListener('click', () => {
-    // 1. leer lo que escribió el usuario (trim quita espacios de más)
-    const numeroSku = document.getElementById('sku').value.trim();
-    const sku = 'SKU-CMD-' + numeroSku;
-    const nombre = document.getElementById('nombre').value.trim();
-    const categoria = document.getElementById('categoria').value;
-    const precio = document.getElementById('precio').value.trim();
-    const stock = document.getElementById('stock').value.trim();
-    const nivel = document.getElementById('nivel').value;
-    const imagen = document.getElementById('imagen').value.trim();
-    const descripcion = document.getElementById('descripcion').value.trim();
-
-    // 2. validar cada campo y quedarnos solo con los errores
-    const errores = [
-        validarSku(numeroSku),
-        validarNombre(nombre),
-        validarPrecio(precio),
-        validarStock(stock),
-        validarImagen(imagen)
-    ].filter(error => error !== '');
-
-    // 3. si hay errores, mostrarlos en una alerta roja y no guardar
-    if (errores.length > 0) {
-        mostrarAlerta('danger', errores.join('<br>'));
+    if (!visibles.length) {
+        tbody.innerHTML = '<tr><td colspan="8">No hay productos con ese filtro.</td></tr>';
         return;
     }
 
-    // 4. todo bien: armar el objeto del producto con los datos del formulario
-    const nuevoProducto = {
-        sku: sku,
-        nombre: nombre,
-        categoria: categoria,
-        precio: Number(precio),
-        stock: Number(stock),
-        nivel: nivel,
-        imagen: imagen,
-        descripcion: descripcion
-    };
+    tbody.innerHTML = visibles.map((p) => `
+        <tr>
+            <td>${escapar(p.sku)}</td>
+            <td>${escapar(p.nombre)}</td>
+            <td>${escapar(p.categoria?.nombre)}</td>
+            <td>${escapar(p.marca?.nombre)}</td>
+            <td>${escapar(capitalizar(p.nivel))}</td>
+            <td class="${p.stock === 0 ? 'stock-cero' : ''}">${p.stock}</td>
+            <td>${moneda.format(p.precio)}</td>
+            <td>
+                <button class="btn-editar" data-editar="${p.id}">EDITAR</button>
+                <button class="btn-eliminar" data-borrar="${p.id}">BORRAR</button>
+            </td>
+        </tr>`).join('');
+}
 
-    // convertirlo a formato JSON y mostrarlo en la consola
-    const productoJSON = JSON.stringify(nuevoProducto, null, 2);
-    console.log(productoJSON);
+document.getElementById('buscarProducto').addEventListener('input', pintarProductos);
+document.getElementById('filtroCategoria').addEventListener('change', pintarProductos);
 
-    // agregarlo a la tabla, mostrar alerta verde y limpiar el formulario
-    productos.push(nuevoProducto);
-    guardarProductos();
-    renderizarTabla();
-    mostrarAlerta('success', `Producto "${nombre}" guardado correctamente.`);
-    document.getElementById('formProducto').reset();
+document.getElementById('tablaProductos').addEventListener('click', async (evento) => {
+    const editar = evento.target.closest('[data-editar]');
+    const borrar = evento.target.closest('[data-borrar]');
+    if (editar) abrirModal(productos.find((p) => String(p.id) === editar.dataset.editar));
+    if (borrar) {
+        const producto = productos.find((p) => String(p.id) === borrar.dataset.borrar);
+        if (!producto || !confirm(`¿Quitar "${producto.nombre}" de la tienda?`)) return;
+        const { ok, datos } = await deleteJSON(`/productos/${producto.id}`);
+        if (!ok) {
+            alertaEn('alertaPanel', 'danger', escapar(datos?.error) || 'No se pudo borrar el producto.');
+            return;
+        }
+        alertaEn('alertaPanel', 'success', `"${escapar(producto.nombre)}" se quitó de la tienda.`);
+        await cargarTodo();
+    }
 });
 
-// Inicializar
-renderizarTabla();
+// ===== Modal agregar / editar =====
+function llenarSelect(id, lista) {
+    document.getElementById(id).innerHTML = lista
+        .map((item) => `<option value="${item.id}">${escapar(item.nombre)}</option>`)
+        .join('');
+}
+
+function abrirModal(producto = null) {
+    editandoId = producto ? producto.id : null;
+    document.getElementById('tituloModal').textContent = producto ? `Editar ${producto.nombre}` : 'Agregar producto';
+    document.getElementById('alertaProducto').innerHTML = '';
+    document.getElementById('formProducto').reset();
+
+    if (producto) {
+        document.getElementById('sku').value = (producto.sku || '').replace('SKU-CMD-', '');
+        document.getElementById('nombre').value = producto.nombre;
+        document.getElementById('categoria').value = producto.categoria?.id ?? '';
+        document.getElementById('marca').value = producto.marca?.id ?? '';
+        document.getElementById('nivel').value = (producto.nivel || 'principiante').toLowerCase();
+        document.getElementById('precio').value = producto.precio;
+        document.getElementById('stock').value = producto.stock;
+        document.getElementById('imagen').value = producto.imagenUrl || '';
+        document.getElementById('descripcion').value = producto.descripcion || '';
+    }
+    modal().show();
+}
+
+document.getElementById('btnNuevo').addEventListener('click', () => abrirModal());
+
+function validar(datos) {
+    const errores = [];
+    if (!/^[0-9]{4}$/.test(datos.numeroSku)) errores.push('El SKU deben ser 4 números.');
+    if (datos.nombre.length < 2) errores.push('El nombre debe tener al menos 2 letras.');
+    if (datos.precio === '' || Number(datos.precio) <= 0) errores.push('El precio debe ser mayor que 0.');
+    if (datos.stock === '' || Number(datos.stock) < 0 || !Number.isInteger(Number(datos.stock))) {
+        errores.push('El stock debe ser un número entero de 0 o más.');
+    }
+    if (datos.imagen && !datos.imagen.startsWith('http') && !datos.imagen.startsWith('img/')) {
+        errores.push('La imagen debe ser un link (https://...) o una ruta como img/productos/foto.jpg.');
+    }
+    return errores;
+}
+
+document.getElementById('btnGuardar').addEventListener('click', async () => {
+    const valor = (id) => document.getElementById(id).value.trim();
+    const datos = {
+        numeroSku: valor('sku'),
+        nombre: valor('nombre'),
+        precio: valor('precio'),
+        stock: valor('stock'),
+        imagen: valor('imagen')
+    };
+
+    const errores = validar(datos);
+    if (errores.length) {
+        alertaEn('alertaProducto', 'danger', errores.join('<br>'));
+        return;
+    }
+
+    const producto = {
+        sku: 'SKU-CMD-' + datos.numeroSku,
+        nombre: datos.nombre,
+        descripcion: valor('descripcion') || null,
+        precio: Number(datos.precio),
+        stock: Number(datos.stock),
+        nivel: valor('nivel'),
+        imagenUrl: datos.imagen || null,
+        activo: true,
+        categoria: { id: Number(valor('categoria')) },
+        marca: { id: Number(valor('marca')) }
+    };
+
+    const boton = document.getElementById('btnGuardar');
+    boton.disabled = true;
+    try {
+        const { ok, datos: respuesta } = editandoId
+            ? await putJSON(`/productos/${editandoId}`, producto)
+            : await postJSON('/productos', producto);
+
+        if (!ok) {
+            alertaEn('alertaProducto', 'danger', escapar(respuesta?.error) || 'No se pudo guardar el producto.');
+            return;
+        }
+
+        modal().hide();
+        alertaEn('alertaPanel', 'success', `Producto "${escapar(producto.nombre)}" guardado en la base de datos.`);
+        await cargarTodo();
+    } catch (error) {
+        console.error(error);
+        alertaEn('alertaProducto', 'danger', 'No hay conexión con el servidor.');
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// ===== Pedidos =====
+function pintarPedidos() {
+    const tbody = document.getElementById('tablaPedidos');
+    if (!pedidos.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Todavía no hay pedidos.</td></tr>';
+        return;
+    }
+    const opciones = (actual) => estados
+        .map((e) => `<option value="${e.id}" ${e.id === actual ? 'selected' : ''}>${escapar(capitalizar(e.nombre))}</option>`)
+        .join('');
+
+    tbody.innerHTML = [...pedidos].sort((a, b) => b.id - a.id).map((p) => `
+        <tr>
+            <td>${p.id}</td>
+            <td>${escapar(p.usuario?.nombre)}</td>
+            <td>${p.fecha ? fecha.format(new Date(p.fecha)) : ''}</td>
+            <td>${escapar([p.direccion?.ciudad, p.direccion?.estado].filter(Boolean).join(', '))}</td>
+            <td>${moneda.format(p.total)}</td>
+            <td>
+                <select class="form-select form-select-sm estado-pedido" data-pedido="${p.id}" aria-label="Estado del pedido ${p.id}">
+                    ${opciones(p.estado?.id)}
+                </select>
+            </td>
+        </tr>`).join('');
+}
+
+document.getElementById('tablaPedidos').addEventListener('change', async (evento) => {
+    const select = evento.target.closest('[data-pedido]');
+    if (!select) return;
+    const { ok, datos } = await putJSON(`/pedidos/${select.dataset.pedido}`, { estado: { id: Number(select.value) } });
+    if (!ok) {
+        alertaEn('alertaPanel', 'danger', escapar(datos?.error) || 'No se pudo cambiar el estado.');
+        return;
+    }
+    alertaEn('alertaPanel', 'success', `Pedido #${select.dataset.pedido} actualizado.`);
+    await cargarTodo();
+});
+
+// ===== Clientes =====
+function pintarClientes() {
+    const tbody = document.getElementById('tablaClientes');
+    tbody.innerHTML = [...usuarios].sort((a, b) => b.id - a.id).map((u) => `
+        <tr>
+            <td>${escapar(u.nombre)}</td>
+            <td>${escapar(u.correo)}</td>
+            <td>${escapar(u.telefono || '')}</td>
+            <td>${escapar(capitalizar(u.nivel || ''))}</td>
+            <td>${escapar(capitalizar(u.rol?.nombre || ''))}</td>
+            <td>${u.activo ? 'Activo' : '<span class="text-secondary">Inactivo</span>'}</td>
+            <td>${u.fechaRegistro ? fecha.format(new Date(u.fechaRegistro)) : ''}</td>
+        </tr>`).join('');
+}
+
+// ===== Cargar todo desde la API =====
+async function cargarTodo() {
+    try {
+        [productos, categorias, marcas, pedidos, usuarios, estados] = await Promise.all([
+            getJSON('/productos'),
+            getJSON('/categorias'),
+            getJSON('/marcas'),
+            getJSON('/pedidos'),
+            getJSON('/usuarios'),
+            getJSON('/estados-pedido')
+        ]);
+    } catch (error) {
+        console.error(error);
+        alertaEn('alertaPanel', 'danger', 'No hay conexión con el servidor. Revisa que el backend esté corriendo.');
+        return;
+    }
+
+    const filtro = document.getElementById('filtroCategoria');
+    const seleccion = filtro.value;
+    filtro.innerHTML = '<option value="">Todas las categorías</option>' + categorias
+        .map((c) => `<option value="${c.id}">${escapar(c.nombre)}</option>`).join('');
+    filtro.value = seleccion;
+    llenarSelect('categoria', categorias);
+    llenarSelect('marca', marcas);
+
+    pintarResumen();
+    pintarProductos();
+    pintarPedidos();
+    pintarClientes();
+}
+
+cargarTodo();

@@ -93,6 +93,7 @@ function crearTarjeta(producto) {
   tarjeta.querySelector('[data-campo="tipo"]').textContent = producto.tipo;
   tarjeta.querySelector('[data-campo="nivel"]').textContent = producto.nivel;
   tarjeta.querySelector('[data-campo="precio"]').textContent = `$${moneda.format(producto.precio)}`;
+  tarjeta.dataset.descripcion = producto.descripcion || '';
   completarImagen(producto, tarjeta);
   crearControles(producto, tarjeta);
   return tarjeta;
@@ -175,9 +176,10 @@ function agregarAlCarrito(boton) {
 
   const existente = carrito.find((item) => String(item.id) === String(producto.id));
   if (existente) {
+    existente.stock = stockDisponible(producto);
     existente.cantidad = Math.min((existente.cantidad || 1) + cantidad, stockDisponible(producto));
   } else {
-    carrito.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad });
+    carrito.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio, imagen: producto.imagen, stock: stockDisponible(producto), cantidad });
   }
 
   try {
