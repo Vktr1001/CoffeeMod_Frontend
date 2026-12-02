@@ -20,9 +20,11 @@
 
 /* 2. Textos y links invisibles */
 .home .text-dark { color: var(--texto-principal) !important; }
-.home .text-dark:hover { color: var(--oxido) !important; }
+.home .text-dark:hover { color: var(--texto-principal) !important; text-decoration: underline !important; }
 .home .text-secondary { color: var(--texto-secundario) !important; }
-.home .text-danger { color: var(--oxido) !important; }
+/* Sin texto rojo: etiquetas en gris y precios/números en el color del texto */
+.home .text-danger { color: var(--texto-principal) !important; }
+.home small.text-danger { color: var(--texto-secundario) !important; }
 
 /* 3. Eyebrows ("HECHO PARA LA BARRA", "01 // TIENDA") en mono */
 .home small.text-danger {
@@ -33,11 +35,16 @@
 
 /* 4. Botones del hero */
 .home .btn-dark {
+  background: var(--texto-principal);
+  border-color: var(--texto-principal);
+  color: var(--bg-principal);
+}
+/* El terracota solo aparece al pasar el mouse por el botón */
+.home .btn-dark:hover {
   background: var(--oxido);
   border-color: var(--oxido);
   color: #fff;
 }
-.home .btn-dark:hover { filter: brightness(1.15); }
 .home .btn-outline-dark {
   color: var(--texto-principal);
   border-color: var(--texto-principal);
