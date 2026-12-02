@@ -25,178 +25,208 @@
         document.documentElement.dataset.theme = 'dark';
       }
     </script>
+    <script>
+      // Solo el administrador puede ver el panel: si no hay sesión de admin, se manda al login
+      (function () {
+        var sesion = null;
+        try {
+          sesion = JSON.parse(sessionStorage.getItem('coffeemod-sesion')) || JSON.parse(localStorage.getItem('coffeemod-sesion'));
+        } catch (e) {
+          sesion = null;
+        }
+        if (!sesion || sesion.rol !== 'administrador') {
+          location.replace('login.html?admin=1');
+        }
+      })();
+    </script>
 </head>
 <body class="d-flex flex-column min-vh-100"> <!-- clases para footer abajo -->
     <div id="header"></div>
 
-    <div class="admin-layout flex-grow-1"> 
+    <div class="admin-layout flex-grow-1">
 
-        <!--sidebar -->
+        <!-- sidebar -->
         <aside class="admin-sidebar d-none d-lg-block">
             <p class="side-title">PANEL DE ADMINISTRACIÓN</p>
-            <nav class="d-flex flex-column gap-1">
-                <span class="side-link disabled" aria-disabled="true">Resumen</span>
-                <a class="side-link active" href="producto-form.html" aria-current="page">Productos</a>
-                <span class="side-link disabled" aria-disabled="true">Pedidos</span>
-                <span class="side-link disabled" aria-disabled="true">Clientes</span>
-                <span class="side-link disabled" aria-disabled="true">Inventario</span>
+            <nav class="d-flex flex-column gap-1" aria-label="Secciones del panel">
+                <button type="button" class="side-link active" data-seccion="productos">Productos</button>
+                <button type="button" class="side-link" data-seccion="pedidos">Pedidos</button>
+                <button type="button" class="side-link" data-seccion="clientes">Clientes</button>
             </nav>
         </aside>
 
         <main class="admin-content">
-            <!-- header -->
-            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
-                <h1 class="h2 mb-0">PRODUCTOS</h1>
-                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#productoModal">
-                    + AGREGAR PRODUCTO
-                </button>
+            <!-- pestañas en celular -->
+            <div class="btn-group w-100 mb-3 d-lg-none" role="group" aria-label="Secciones del panel">
+                <button type="button" class="btn btn-outline-secondary rounded-0 active" data-seccion="productos">PRODUCTOS</button>
+                <button type="button" class="btn btn-outline-secondary rounded-0" data-seccion="pedidos">PEDIDOS</button>
+                <button type="button" class="btn btn-outline-secondary rounded-0" data-seccion="clientes">CLIENTES</button>
             </div>
 
-            <!--cards de estadistica-->
+            <div id="alertaPanel"></div>
+
+            <!-- Resumen con datos reales de MySQL -->
             <div class="row g-3 mb-4">
                 <div class="col-6 col-lg-3">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <small class="text-muted">VENTAS DEL MES</small>
-                            <h3>$184,300</h3>
-                            <small class="text-success">+12% VS SEP</small>
-                        </div>
-                    </div>
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <small class="text-muted">VENTAS</small>
+                        <h3 id="statVentas">—</h3>
+                        <small class="text-success" id="statVentasSub">&nbsp;</small>
+                    </div></div>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <small class="text-muted">PEDIDOS</small>
-                            <h3>128</h3>
-                            <small class="text-warning">6 POR ENVIAR</small>
-                        </div>
-                    </div>
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <small class="text-muted">PEDIDOS</small>
+                        <h3 id="statPedidos">—</h3>
+                        <small class="text-warning" id="statPedidosSub">&nbsp;</small>
+                    </div></div>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <small class="text-muted">PRODUCTOS</small>
-                            <h3>42</h3>
-                            <small class="text-danger">5 SIN STOCK</small>
-                        </div>
-                    </div>
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <small class="text-muted">PRODUCTOS</small>
+                        <h3 id="statProductos">—</h3>
+                        <small class="text-danger" id="statProductosSub">&nbsp;</small>
+                    </div></div>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <small class="text-muted">CLIENTES</small>
-                            <h3>310</h3>
-                            <small class="text-success">+24 NUEVOS</small>
-                        </div>
-                    </div>
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <small class="text-muted">CLIENTES</small>
+                        <h3 id="statClientes">—</h3>
+                        <small class="text-success" id="statClientesSub">&nbsp;</small>
+                    </div></div>
                 </div>
             </div>
 
-            <!-- Búsqueda y filtros -->
-            <div class="row g-2 mb-3">
-                <div class="col-12 col-md-9">
-                    <input type="text" class="form-control" id="buscarProducto" placeholder="Buscar por nombre o SKU">
+            <!-- ===== PRODUCTOS ===== -->
+            <section data-panel="productos">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                    <h1 class="h2 mb-0">PRODUCTOS</h1>
+                    <button class="btn btn-neutro" id="btnNuevo">+ AGREGAR PRODUCTO</button>
                 </div>
-                <div class="col-12 col-md-3">
-                    <select class="form-select" id="filtroCategoria">
-                        <option value="">Categoría ↓</option>
-                        <option value="Molino">Molino</option>
-                        <option value="Báscula">Báscula</option>
-                        <option value="Hervidor">Hervidor</option>
-                        <option value="Café">Café</option>
-                    </select>
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-9">
+                        <input type="text" class="form-control" id="buscarProducto" placeholder="Buscar por nombre o SKU">
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <select class="form-select" id="filtroCategoria">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>SKU</th><th>PRODUCTO</th><th>CATEGORÍA</th><th>MARCA</th>
+                                <th>NIVEL</th><th>STOCK</th><th>PRECIO</th><th>ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaProductos"><tr><td colspan="8">Cargando productos…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
 
-            <!-- Tabla de productos -->
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>SKU</th>
-                            <th>PRODUCTO</th>
-                            <th>CATEGORÍA</th>
-                            <th>NIVEL</th>
-                            <th>STOCK</th>
-                            <th>PRECIO</th>
-                            <th>ACCIONES</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaProductos">
-                        <!-- Se llena con JavaScript -->
-                    </tbody>
-                </table>
-            </div>
+            <!-- ===== PEDIDOS ===== -->
+            <section data-panel="pedidos" hidden>
+                <h1 class="h2 mb-3">PEDIDOS</h1>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr><th>#</th><th>CLIENTE</th><th>FECHA</th><th>ENVÍO A</th><th>TOTAL</th><th>ESTADO</th></tr>
+                        </thead>
+                        <tbody id="tablaPedidos"><tr><td colspan="6">Cargando pedidos…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== CLIENTES ===== -->
+            <section data-panel="clientes" hidden>
+                <h1 class="h2 mb-3">CLIENTES</h1>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr><th>NOMBRE</th><th>CORREO</th><th>TELÉFONO</th><th>NIVEL</th><th>ROL</th><th>ESTADO</th><th>REGISTRO</th></tr>
+                        </thead>
+                        <tbody id="tablaClientes"><tr><td colspan="7">Cargando clientes…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
         </main>
     </div>
 
-    <!--modal para agregar/editar-->
-    <div class="modal fade" id="productoModal" tabindex="-1">
+    <!-- modal para agregar / editar -->
+    <div class="modal fade" id="productoModal" tabindex="-1" aria-labelledby="tituloModal">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Agregar / editar producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title" id="tituloModal">Agregar producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-
-                    <!--tara 8-->
                     <div id="alertaProducto"></div>
-                    <form id="formProducto">
-                                              <!--SKU: identificador tarea 8-->
-                        <div class="mb-3">
-                            <label class="form-label">SKU</label>
-                            <div class="input-group">
-                                <span class="input-group-text">SKU-CMD-</span>
-                                <input type="text" class="form-control" id="sku" placeholder="0000" maxlength="4" inputmode="numeric">
+                    <form id="formProducto" novalidate>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="sku">SKU</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">SKU-CMD-</span>
+                                    <input type="text" class="form-control" id="sku" placeholder="0000" maxlength="4" inputmode="numeric">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label" for="nombre">NOMBRE</label>
+                                <input type="text" class="form-control" id="nombre">
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label class="form-label">NOMBRE</label>
-                                <input type="text" class="form-control" id="nombre" required>
+                                <label class="form-label" for="categoria">CATEGORÍA</label>
+                                <select class="form-select" id="categoria"></select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">CATEGORÍA</label>
-                                <select class="form-select" id="categoria" required>
-                                    <option value="Molino">Molino</option>
-                                    <option value="Báscula">Báscula</option>
-                                    <option value="Hervidor">Hervidor</option>
-                                    <option value="Café">Café</option>
+                                <label class="form-label" for="marca">MARCA</label>
+                                <select class="form-select" id="marca"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="nivel">NIVEL</label>
+                                <select class="form-select" id="nivel">
+                                    <option value="principiante">Principiante</option>
+                                    <option value="intermedio">Intermedio</option>
+                                    <option value="avanzado">Avanzado</option>
                                 </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">PRECIO</label>
-                                <input type="number" class="form-control" id="precio" step="0.01" required>
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label class="form-label">STOCK</label>
-                                <input type="number" class="form-control" id="stock" required>
+                                <label class="form-label" for="precio">PRECIO</label>
+                                <input type="number" class="form-control" id="precio" step="0.01" min="0">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">NIVEL</label>
-                                <select class="form-select" id="nivel" required>
-                                    <option value="Principiante">Principiante</option>
-                                    <option value="Intermedio">Intermedio</option>
-                                    <option value="Avanzado">Avanzado</option>
-                                </select>
+                                <label class="form-label" for="stock">STOCK</label>
+                                <input type="number" class="form-control" id="stock" min="0" step="1">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">IMAGEN (URL)</label>
-                                <input type="url" class="form-control" id="imagen">
+                                <label class="form-label" for="archivoImagen">IMAGEN</label>
+                                <input type="file" class="form-control" id="archivoImagen" accept="image/jpeg,image/png,image/webp,image/gif">
+                                <input type="hidden" id="imagen">
+                            </div>
+                        </div>
+                        <div class="mb-3 d-flex align-items-center gap-3" id="vistaImagen" hidden>
+                            <img id="previewImagen" alt="Vista previa de la imagen" class="preview-imagen">
+                            <div class="small text-secondary">
+                                <span id="textoImagen"></span><br>
+                                <button type="button" class="btn btn-link btn-sm p-0" id="quitarImagen">Quitar imagen</button>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">DESCRIPCIÓN</label>
+                            <label class="form-label" for="descripcion">DESCRIPCIÓN</label>
                             <textarea class="form-control" id="descripcion" rows="3"></textarea>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button type="button" class="btn btn-danger" id="btnGuardar">GUARDAR</button>
+                    <button type="button" class="btn btn-neutro" id="btnGuardar">GUARDAR</button>
                 </div>
             </div>
         </div>
@@ -206,6 +236,6 @@
 
     <script defer src="../src/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../src/main.js"></script>
-    <script src="../src/js/producto-form.js"></script>
+    <script type="module" src="../src/js/producto-form.js"></script>
 </body>
 </html>

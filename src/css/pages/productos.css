@@ -30,7 +30,9 @@
 .tienda-migas { margin-bottom: 18px; font-size: 13px; letter-spacing: .08em; color: var(--texto-secundario); }
 .tienda-migas a { color: inherit; text-decoration: none; }
 .tienda-migas a:hover { text-decoration: underline; }
-.tienda-intro h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(36px, 4vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -.055em; margin: 0 0 20px; }
+/* Mismo tamaño que los títulos de Ayuda, Nosotros y Contacto (display-1 de Bootstrap) */
+.tienda-intro h1 { font-family: "Space Grotesk", sans-serif; font-size: calc(1.625rem + 4.5vw); font-weight: 700; line-height: 1.2; letter-spacing: -.03em; margin: 0 0 20px; }
+@media (min-width: 1200px) { .tienda-intro h1 { font-size: 5rem; } }
 .tienda-intro p { margin: 0; color: var(--texto-secundario); font-size: 14px; line-height: 1.6; }
 .tienda-barra { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 32px 0; }
 .tienda-categorias { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -55,12 +57,21 @@
 .tienda-imagen span { background: var(--tienda-superficie); padding: 5px 14px; color: var(--texto-secundario); font-size: 10px; letter-spacing: .08em; }
 .tienda-imagen { position: relative; }
 .tienda-imagen.tienda-con-imagen { background-image: none; }
-.tienda-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; object-fit: contain; }
+.tienda-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; object-fit: cover; transition: transform .35s ease; }
+/* La foto llena todo el cuadro y hace un zoom suave al pasar el mouse */
+/* Fondo tipo estudio fotográfico: unifica las fotos con fondo transparente (PNG/WEBP) */
+.tienda-imagen.tienda-con-imagen {
+  aspect-ratio: 1;
+  background-color: #ece8e2;
+  background-image: radial-gradient(circle at 50% 35%, #fbfaf8 0%, #ece8e2 55%, #d9d3ca 100%);
+}
+.tienda-producto:hover .tienda-imagen img { transform: scale(1.05); }
 .tienda-etiquetas { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 8px; }
 .tienda-etiqueta { border: 1px solid var(--texto-principal); border-radius: 20px; padding: 3px 7px; font-size: 8px; line-height: 1.2; text-transform: uppercase; }
 .tienda-nivel { color: var(--bg-principal); background: var(--texto-principal); }
 .tienda-producto h2 { font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 700; line-height: 1.3; margin: 0 0 7px; overflow-wrap: anywhere; }
-.tienda-precio { margin: 0; color: var(--tienda-precio); font-size: 13px; font-weight: 600; }
+/* Precio en blanco (modo oscuro) o negro (modo claro); el rojo se queda para avisos */
+.tienda-precio { margin: 0; color: var(--texto-principal); font-size: 14px; font-weight: 700; }
 /* Compra compacta: cantidad editable limitada al stock de cada producto. */
 .tienda-compra { margin-top: auto; padding-top: 20px; }
 .tienda-disponibilidad { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 10px; }

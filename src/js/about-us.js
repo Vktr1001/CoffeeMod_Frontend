@@ -9,6 +9,7 @@ const cesarImg = new URL('../assets/img/cesarportafolio.jpg', import.meta.url).h
 const israImg = new URL('../assets/img/israportafolio.jpeg', import.meta.url).href;
 const luisImg = new URL('../assets/img/luisportafolio.jpg', import.meta.url).href;
 const serchImg = new URL('../assets/img/serchportafolio.jpeg', import.meta.url).href;
+const serchMamadoImg = new URL('../assets/img/serchmamado.jpg', import.meta.url).href;
 
 // datos del equipo (salen de las tarjetas del figma)
 const equipo = [
@@ -153,3 +154,34 @@ for (let i = 0; i < equipo.length; i++) {
 
 document.querySelector('#slides-equipo').innerHTML = slides;
 document.querySelector('#miniaturas-equipo').innerHTML = miniaturas;
+
+// Easter egg: escribe "serchuwu" en cualquier parte de la página.
+// Cambia la foto de Serch hasta que recargues.
+const CLAVE_SECRETA = 'serchuwu';
+let teclas = '';
+
+document.addEventListener('keydown', (evento) => {
+  if (evento.key.length !== 1) return;
+  teclas = (teclas + evento.key.toLowerCase()).slice(-CLAVE_SECRETA.length);
+  if (teclas !== CLAVE_SECRETA) return;
+
+  document.querySelectorAll(`img[src="${serchImg}"]`).forEach((img) => {
+    img.src = serchMamadoImg;
+  });
+
+  // Se va directo a la slide de Serch
+  const indiceSerch = equipo.findIndex((p) => p.img === serchImg);
+  const carrusel = document.querySelector('#carruselEquipo');
+  if (indiceSerch >= 0 && carrusel && window.bootstrap) {
+    bootstrap.Carousel.getOrCreateInstance(carrusel).to(indiceSerch);
+  }
+
+  const aviso = document.createElement('div');
+  aviso.textContent = 'MODO SERCH ACTIVADO 💪';
+  aviso.setAttribute('role', 'status');
+  aviso.style.cssText = 'position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:2000;'
+    + 'background:var(--texto-principal);color:var(--bg-principal);padding:.75rem 1.25rem;'
+    + 'font-family:var(--fuente-mono);letter-spacing:.08em;';
+  document.body.appendChild(aviso);
+  setTimeout(() => aviso.remove(), 2500);
+});

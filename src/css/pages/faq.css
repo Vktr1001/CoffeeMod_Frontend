@@ -86,3 +86,10 @@
   border-left: 2px solid var(--oxido);
   margin-left: 0.25rem;
 }
+
+/* ===== Paleta sin texto rojo: el terracota solo aparece al pasar el mouse por botones ===== */
+.about-rol,
+.texto-oxido { color: var(--texto-secundario) !important; }
+.faq-pregunta:hover { color: var(--texto-secundario); }
+.faq-fila[open] .faq-icono { color: var(--texto-principal); }
+.faq-respuesta, .faq-fila p { border-left-color: var(--borde-color) !important; }

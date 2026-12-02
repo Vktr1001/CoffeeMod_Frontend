@@ -165,3 +165,38 @@
 .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
 }
+/* Botones de acción (agregar / guardar) en color neutro.
+   El rojo se reserva para errores y para eliminar (retro de Ro). */
+.btn-neutro {
+    background-color: var(--texto-principal);
+    color: var(--bg-principal);
+    border: 1px solid var(--texto-principal);
+    border-radius: 0;
+}
+
+.btn-neutro:hover,
+.btn-neutro:focus-visible {
+    background-color: transparent;
+    color: var(--texto-principal);
+    border-color: var(--texto-principal);
+}
+
+/* Las opciones del sidebar ahora son botones que cambian de sección */
+button.side-link {
+    background: none;
+    border: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.estado-pedido {
+    min-width: 9rem;
+}
+
+/* Vista previa de la foto del producto en el modal */
+.preview-imagen {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border: 1px solid var(--borde-color);
+}

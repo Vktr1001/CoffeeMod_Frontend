@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="../src/assets/img/Grano.svg" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('coffeemod-theme') || 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../src/assets/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="../src/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="../src/css/global/variables.css" />
+    <link rel="stylesheet" href="../src/css/global/global.css" />
+    <link rel="stylesheet" href="../src/css/components/navbar.css" />
+    <link rel="stylesheet" href="../src/css/components/footer.css" />
+    <link rel="stylesheet" href="../src/css/components/logo.css" />
+    <link rel="stylesheet" href="../src/css/pages/carrito.css" />
+
+    <title>Carrito | CoffeeMod</title>
+  </head>
+  <body data-pagina="carrito" class="d-flex flex-column min-vh-100">
+    <div id="header"></div>
+
+    <main class="carrito-pagina container-fluid px-4 px-lg-5 py-5 flex-grow-1">
+      <nav class="carrito-migas small mb-3" aria-label="Ruta de navegación">
+        <a href="../index.html">INICIO</a> / <a href="productos.html">TIENDA</a> / <span aria-current="page">CARRITO</span>
+      </nav>
+      <h1 class="carrito-titulo mb-4">TU CARRITO</h1>
+
+      <div id="alertasCarrito"></div>
+
+      <!-- Carrito vacío -->
+      <section id="carritoVacio" class="carrito-vacio" hidden>
+        <p class="mb-3">Tu carrito está vacío.</p>
+        <a href="productos.html" class="btn btn-neutro px-4">IR A LA TIENDA</a>
+      </section>
+
+      <!-- Carrito con productos -->
+      <div id="carritoContenido" class="row g-4" hidden>
+        <section class="col-12 col-lg-7" aria-label="Productos en el carrito">
+          <ul id="listaCarrito" class="list-unstyled m-0"></ul>
+        </section>
+
+        <aside class="col-12 col-lg-5">
+          <div class="carrito-resumen">
+            <h2 class="h5 mb-3">RESUMEN</h2>
+            <dl class="carrito-totales">
+              <div><dt>Subtotal</dt><dd id="subtotal">$0</dd></div>
+              <div><dt>Envío</dt><dd id="envio">$0</dd></div>
+              <div class="carrito-total"><dt>Total</dt><dd id="total">$0</dd></div>
+            </dl>
+            <p class="small text-secondary mb-4" id="avisoEnvio"></p>
+
+            <!-- Sin sesión: se pide iniciar sesión -->
+            <div id="pedirSesion" hidden>
+              <p class="small mb-2">Inicia sesión para terminar tu compra.</p>
+              <a href="login.html?volver=carrito" class="btn btn-neutro w-100">INICIAR SESIÓN</a>
+            </div>
+
+            <!-- Con sesión: dirección de envío -->
+            <form id="formCheckout" novalidate hidden>
+              <h3 class="h6 mb-3">DIRECCIÓN DE ENVÍO</h3>
+              <div class="row g-2">
+                <div class="col-12"><input class="form-control rounded-0" id="calle" placeholder="Calle *" autocomplete="address-line1"></div>
+                <div class="col-6"><input class="form-control rounded-0" id="numeroExterior" placeholder="Núm. exterior *"></div>
+                <div class="col-6"><input class="form-control rounded-0" id="numeroInterior" placeholder="Núm. interior"></div>
+                <div class="col-12"><input class="form-control rounded-0" id="colonia" placeholder="Colonia"></div>
+                <div class="col-6"><input class="form-control rounded-0" id="ciudad" placeholder="Ciudad / Alcaldía *"></div>
+                <div class="col-6"><input class="form-control rounded-0" id="estado" placeholder="Estado *"></div>
+                <div class="col-6"><input class="form-control rounded-0" id="codigoPostal" placeholder="C.P. *" maxlength="5" inputmode="numeric"></div>
+              </div>
+              <button type="submit" class="btn btn-neutro w-100 mt-3" id="btnComprar">CONFIRMAR COMPRA</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="footer"></div>
+    <script defer src="../src/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../src/main.js"></script>
+    <script type="module" src="../src/js/carrito.js"></script>
+  </body>
+</html>

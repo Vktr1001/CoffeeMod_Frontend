@@ -61,3 +61,7 @@
   background: transparent;
   color: var(--oxido);
 }
+
+/* ===== Paleta sin texto rojo: el terracota solo aparece al pasar el mouse por botones ===== */
+.navbar-cm .nav-link:hover { color: var(--texto-secundario) !important; }
+.navbar-cm .dropdown-item:hover { color: var(--texto-secundario); }
