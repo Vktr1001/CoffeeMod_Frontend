@@ -90,4 +90,19 @@
 
 .footer-link-sub:hover {
   color: var(--footer-texto);
-}
+}
+
+/* ===== Paleta sin texto rojo: el terracota solo aparece al pasar el mouse por botones ===== */
+.footer-link:hover { color: var(--texto-principal); opacity: .7; }
+.footer-input:focus { border-color: var(--texto-principal); }
+.footer-btn {
+  background-color: var(--texto-principal) !important;
+  border: 1px solid var(--texto-principal) !important;
+  color: var(--bg-principal) !important;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.footer-btn:hover {
+  background-color: var(--oxido) !important;
+  border-color: var(--oxido) !important;
+  color: #fff !important;
+}

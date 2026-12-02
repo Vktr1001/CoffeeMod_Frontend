@@ -114,3 +114,19 @@
   color: var(--oxido);
   border-color: var(--oxido);
 }
+
+/* ===== Paleta sin texto rojo: el terracota solo aparece al pasar el mouse por botones ===== */
+.about-rol { color: var(--texto-secundario); }
+#miniaturas-equipo button.active img { border-color: var(--texto-principal); }
+.about-red:hover { color: var(--texto-secundario); border-color: var(--texto-secundario); }
+.about-btn {
+  background-color: var(--texto-principal) !important;
+  border: 1px solid var(--texto-principal) !important;
+  color: var(--bg-principal) !important;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.about-btn:hover {
+  background-color: var(--oxido) !important;
+  border-color: var(--oxido) !important;
+  color: #fff !important;
+}

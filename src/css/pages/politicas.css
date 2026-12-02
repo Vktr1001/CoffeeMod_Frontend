@@ -76,3 +76,15 @@
 .tab-pane i {
   color: var(--oxido);
 }
+
+/* ===== Paleta sin texto rojo: el terracota solo aparece al pasar el mouse por botones ===== */
+.about-rol,
+.texto-oxido { color: var(--texto-secundario) !important; }
+#policyTabs .btn:hover { color: var(--texto-principal); border-color: var(--texto-principal); }
+#policyTabs .btn.active {
+  background-color: var(--texto-principal) !important;
+  border-color: var(--texto-principal) !important;
+  color: var(--bg-principal) !important;
+}
+.tab-pane h3 { color: var(--texto-principal); }
+.tab-pane i { color: var(--texto-secundario); }
