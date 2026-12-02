@@ -1,5 +1,5 @@
 // Panel de administración conectado al backend (Spring Boot + MySQL)
-import { getJSON, postJSON, putJSON, deleteJSON } from '../services/api.js';
+import { getJSON, postJSON, putJSON, deleteJSON, subirArchivo } from '../services/api.js';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
@@ -11,6 +11,47 @@ let pedidos = [];
 let usuarios = [];
 let estados = [];
 let editandoId = null; // null = producto nuevo
+let archivoElegido = null; // foto nueva que todavía no se sube
+
+const MAX_IMAGEN = 5 * 1024 * 1024; // 5 MB, igual que en el backend
+
+// Las rutas viejas (img/productos/...) viven en el front; las nuevas son links del backend
+function rutaVisible(imagenUrl) {
+    if (!imagenUrl) return '';
+    return imagenUrl.startsWith('http') ? imagenUrl : `../src/assets/${imagenUrl}`;
+}
+
+function mostrarVista(src, texto) {
+    const vista = document.getElementById('vistaImagen');
+    vista.hidden = !src;
+    document.getElementById('previewImagen').src = src || '';
+    document.getElementById('textoImagen').textContent = texto || '';
+}
+
+document.getElementById('archivoImagen').addEventListener('change', (evento) => {
+    const archivo = evento.target.files[0];
+    document.getElementById('alertaProducto').innerHTML = '';
+    if (!archivo) return;
+    if (!archivo.type.startsWith('image/')) {
+        alertaEn('alertaProducto', 'danger', 'El archivo debe ser una imagen.');
+        evento.target.value = '';
+        return;
+    }
+    if (archivo.size > MAX_IMAGEN) {
+        alertaEn('alertaProducto', 'danger', 'La imagen no puede pesar más de 5 MB.');
+        evento.target.value = '';
+        return;
+    }
+    archivoElegido = archivo;
+    mostrarVista(URL.createObjectURL(archivo), `${archivo.name} (se sube al guardar)`);
+});
+
+document.getElementById('quitarImagen').addEventListener('click', () => {
+    archivoElegido = null;
+    document.getElementById('archivoImagen').value = '';
+    document.getElementById('imagen').value = '';
+    mostrarVista('', '');
+});
 
 const modalEl = document.getElementById('productoModal');
 const modal = () => bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -129,6 +170,9 @@ function abrirModal(producto = null) {
     document.getElementById('tituloModal').textContent = producto ? `Editar ${producto.nombre}` : 'Agregar producto';
     document.getElementById('alertaProducto').innerHTML = '';
     document.getElementById('formProducto').reset();
+    archivoElegido = null;
+    document.getElementById('imagen').value = '';
+    mostrarVista('', '');
 
     if (producto) {
         document.getElementById('sku').value = (producto.sku || '').replace('SKU-CMD-', '');
@@ -139,6 +183,7 @@ function abrirModal(producto = null) {
         document.getElementById('precio').value = producto.precio;
         document.getElementById('stock').value = producto.stock;
         document.getElementById('imagen').value = producto.imagenUrl || '';
+        if (producto.imagenUrl) mostrarVista(rutaVisible(producto.imagenUrl), 'Imagen actual');
         document.getElementById('descripcion').value = producto.descripcion || '';
     }
     modal().show();
@@ -153,9 +198,6 @@ function validar(datos) {
     if (datos.precio === '' || Number(datos.precio) <= 0) errores.push('El precio debe ser mayor que 0.');
     if (datos.stock === '' || Number(datos.stock) < 0 || !Number.isInteger(Number(datos.stock))) {
         errores.push('El stock debe ser un número entero de 0 o más.');
-    }
-    if (datos.imagen && !datos.imagen.startsWith('http') && !datos.imagen.startsWith('img/')) {
-        errores.push('La imagen debe ser un link (https://...) o una ruta como img/productos/foto.jpg.');
     }
     return errores;
 }
@@ -176,6 +218,28 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
         return;
     }
 
+    const boton = document.getElementById('btnGuardar');
+    boton.disabled = true;
+
+    // 1. Si eligieron una foto nueva, primero se sube al backend
+    if (archivoElegido) {
+        try {
+            const subida = await subirArchivo('/productos/imagen', 'imagen', archivoElegido);
+            if (!subida.ok) {
+                alertaEn('alertaProducto', 'danger', escapar(subida.datos?.error) || 'No se pudo subir la imagen.');
+                boton.disabled = false;
+                return;
+            }
+            datos.imagen = subida.datos.url;
+        } catch (error) {
+            console.error(error);
+            alertaEn('alertaProducto', 'danger', 'No hay conexión con el servidor.');
+            boton.disabled = false;
+            return;
+        }
+    }
+
+    // 2. Se guarda el producto con el link de la imagen
     const producto = {
         sku: 'SKU-CMD-' + datos.numeroSku,
         nombre: datos.nombre,
@@ -189,8 +253,6 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
         marca: { id: Number(valor('marca')) }
     };
 
-    const boton = document.getElementById('btnGuardar');
-    boton.disabled = true;
     try {
         const { ok, datos: respuesta } = editandoId
             ? await putJSON(`/productos/${editandoId}`, producto)

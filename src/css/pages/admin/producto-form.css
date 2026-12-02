@@ -192,3 +192,11 @@ button.side-link {
 .estado-pedido {
     min-width: 9rem;
 }
+
+/* Vista previa de la foto del producto en el modal */
+.preview-imagen {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border: 1px solid var(--borde-color);
+}

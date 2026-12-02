@@ -44,3 +44,17 @@ async function enviar(metodo, ruta, cuerpo) {
 
 export const putJSON = (ruta, cuerpo) => enviar('PUT', ruta, cuerpo);
 export const deleteJSON = (ruta) => enviar('DELETE', ruta);
+
+// Sube un archivo con multipart/form-data (no se pone Content-Type: el navegador lo arma solo)
+export async function subirArchivo(ruta, campo, archivo) {
+  const formulario = new FormData();
+  formulario.append(campo, archivo);
+  const respuesta = await fetch(`${API_URL}${ruta}`, { method: 'POST', body: formulario });
+  let datos = null;
+  try {
+    datos = await respuesta.json();
+  } catch {
+    datos = null;
+  }
+  return { ok: respuesta.ok, status: respuesta.status, datos };
+}

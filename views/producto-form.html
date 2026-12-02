@@ -206,8 +206,16 @@
                                 <input type="number" class="form-control" id="stock" min="0" step="1">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="imagen">IMAGEN</label>
-                                <input type="text" class="form-control" id="imagen" placeholder="img/productos/orbit.jpg o https://...">
+                                <label class="form-label" for="archivoImagen">IMAGEN</label>
+                                <input type="file" class="form-control" id="archivoImagen" accept="image/jpeg,image/png,image/webp,image/gif">
+                                <input type="hidden" id="imagen">
+                            </div>
+                        </div>
+                        <div class="mb-3 d-flex align-items-center gap-3" id="vistaImagen" hidden>
+                            <img id="previewImagen" alt="Vista previa de la imagen" class="preview-imagen">
+                            <div class="small text-secondary">
+                                <span id="textoImagen"></span><br>
+                                <button type="button" class="btn btn-link btn-sm p-0" id="quitarImagen">Quitar imagen</button>
                             </div>
                         </div>
                         <div class="mb-3">
