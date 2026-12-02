@@ -115,6 +115,12 @@ export function inicializarNavbar() {
   document.querySelectorAll('.btn-cerrar-sesion').forEach((boton) => {
     boton.addEventListener('click', () => {
       cerrarSesion();
+      // Al salir se vacía el carrito para que el siguiente usuario empiece limpio
+      try {
+        localStorage.removeItem('coffeemod-carrito');
+      } catch {
+        // sin almacenamiento disponible
+      }
       location.href = base + 'index.html';
     });
   });
