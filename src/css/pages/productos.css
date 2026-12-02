@@ -57,7 +57,12 @@
 .tienda-imagen.tienda-con-imagen { background-image: none; }
 .tienda-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; object-fit: cover; transition: transform .35s ease; }
 /* La foto llena todo el cuadro y hace un zoom suave al pasar el mouse */
-.tienda-imagen.tienda-con-imagen { aspect-ratio: 1; }
+/* Fondo tipo estudio fotográfico: unifica las fotos con fondo transparente (PNG/WEBP) */
+.tienda-imagen.tienda-con-imagen {
+  aspect-ratio: 1;
+  background-color: #ece8e2;
+  background-image: radial-gradient(circle at 50% 35%, #fbfaf8 0%, #ece8e2 55%, #d9d3ca 100%);
+}
 .tienda-producto:hover .tienda-imagen img { transform: scale(1.05); }
 .tienda-etiquetas { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 8px; }
 .tienda-etiqueta { border: 1px solid var(--texto-principal); border-radius: 20px; padding: 3px 7px; font-size: 8px; line-height: 1.2; text-transform: uppercase; }
