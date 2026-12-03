@@ -1,22 +1,23 @@
 
-/* Tema por defecto (DARK / OSCURO) */
+/* Tema por defecto (DARK / OSCURO): paleta "Grafito".
+   Sin negro ni blanco puros para que el contraste no canse la vista. */
 :root {
-  --bg-principal: #09090b;
-  --texto-principal: #fafafa;
-  --texto-secundario: #a1a1aa;
+  --bg-principal: #141416;
+  --texto-principal: #e8e8ea;
+  --texto-secundario: #9b9ba3;
   
-  --nav-bg: #09090b;
-  --nav-texto: #fafafa;
+  --nav-bg: #141416;
+  --nav-texto: #e8e8ea;
   
-  --footer-bg: #09090b;
-  --footer-texto: #fafafa;
-  --footer-secundario: #a1a1aa;
-  --footer-input-bg: #000000;
+  --footer-bg: #141416;
+  --footer-texto: #e8e8ea;
+  --footer-secundario: #9b9ba3;
+  --footer-input-bg: #1a1a1d;
   
   --oxido: #a42c12;
-  --borde-color: #27272a;
+  --borde-color: #2c2c31;
 
-  --superficie: #18181b;
+  --superficie: #1e1e21;
   --fuente-titulo: "Space Grotesk", sans-serif;
   --fuente-texto: "Inter", sans-serif;
   --fuente-mono: "JetBrains Mono", ui-monospace, monospace;

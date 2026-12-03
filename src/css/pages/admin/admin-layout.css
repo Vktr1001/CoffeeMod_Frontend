@@ -82,3 +82,9 @@
         padding: 1rem;
     }
 }
+/* Sección activa en color neutro (el rojo se reserva para avisos) */
+.side-link.active {
+    background-color: var(--texto-principal);
+    color: var(--bg-principal);
+    border-left-color: var(--texto-principal);
+}
