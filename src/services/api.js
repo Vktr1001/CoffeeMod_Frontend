@@ -1,5 +1,8 @@
-// Dirección del backend (Spring Boot). Cuando hagamos el deploy solo se cambia esta línea.
-export const API_URL = 'http://localhost:8080/coffeemod';
+// Dirección del backend (Spring Boot):
+// - En local (Live Server) se usa el backend de tu compu en el puerto 8080.
+// - En el servidor (AWS con Nginx) el front y la API comparten dominio, así que se usa la misma dirección de la página.
+const ES_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+export const API_URL = ES_LOCAL ? 'http://localhost:8080/coffeemod' : `${location.origin}/coffeemod`;
 
 // Manda un POST con JSON y regresa { ok, status, datos }
 export async function postJSON(ruta, cuerpo) {
