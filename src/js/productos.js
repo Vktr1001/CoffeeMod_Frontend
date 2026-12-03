@@ -227,6 +227,22 @@ document.querySelector('.tienda-abrir-filtros').addEventListener('click', (event
   document.querySelector('#tienda-filtros').classList.toggle('is-open', abierto);
 });
 
+// Si el backend está apagado, la tienda muestra productos de ejemplo y se avisa
+function avisarModoDemo(activo) {
+  let aviso = document.querySelector('#tienda-aviso-demo');
+  if (!activo) {
+    aviso?.remove();
+    return;
+  }
+  if (aviso) return;
+  aviso = document.createElement('div');
+  aviso.id = 'tienda-aviso-demo';
+  aviso.className = 'alert alert-warning rounded-0 small';
+  aviso.setAttribute('role', 'status');
+  aviso.textContent = 'Estás viendo productos de ejemplo: el backend no está corriendo, así que no se pueden comprar. Prende el backend y recarga la página.';
+  estadoCarga.before(aviso);
+}
+
 async function cargarCatalogo() {
   catalogoCargado = false;
   estadoCarga.hidden = false;
@@ -238,6 +254,7 @@ async function cargarCatalogo() {
   try {
     productos = await obtenerProductos();
     catalogoCargado = true;
+    avisarModoDemo(productos.some((p) => typeof p.id === 'string'));
     estadoCarga.hidden = true;
     actualizarCatalogo();
   } catch {

@@ -23,8 +23,7 @@ function escapar(texto) {
 function leerCarrito() {
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO)) || [];
-    // Solo productos que vienen de la base de datos (id numérico)
-    return datos.filter((item) => Number.isInteger(Number(item.id)) && item.cantidad > 0);
+    return datos.filter((item) => item && item.cantidad > 0);
   } catch {
     return [];
   }
@@ -142,6 +141,13 @@ form.addEventListener('submit', async (evento) => {
   }
 
   const carrito = leerCarrito();
+
+  // Los productos de ejemplo (cuando el backend estaba apagado) no existen en MySQL
+  if (carrito.some((item) => !Number.isInteger(Number(item.id)))) {
+    mostrarAlerta('warning', 'Tu carrito tiene productos de ejemplo porque el backend estaba apagado. Quítalos, prende el backend y vuelve a agregarlos desde la tienda.');
+    return;
+  }
+
   const boton = document.querySelector('#btnComprar');
   boton.disabled = true;
 
@@ -170,6 +176,4 @@ form.addEventListener('submit', async (evento) => {
   }
 });
 
-// Limpia productos viejos de ejemplo que ya no existen en la base de datos
-guardarCarrito(leerCarrito());
 pintar();
