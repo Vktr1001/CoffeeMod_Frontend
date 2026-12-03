@@ -52,6 +52,7 @@
                 <button type="button" class="side-link active" data-seccion="productos">Productos</button>
                 <button type="button" class="side-link" data-seccion="pedidos">Pedidos</button>
                 <button type="button" class="side-link" data-seccion="clientes">Clientes</button>
+                <button type="button" class="side-link" data-seccion="bitacora">Bitácora</button>
             </nav>
         </aside>
 
@@ -61,6 +62,7 @@
                 <button type="button" class="btn btn-outline-secondary rounded-0 active" data-seccion="productos">PRODUCTOS</button>
                 <button type="button" class="btn btn-outline-secondary rounded-0" data-seccion="pedidos">PEDIDOS</button>
                 <button type="button" class="btn btn-outline-secondary rounded-0" data-seccion="clientes">CLIENTES</button>
+                <button type="button" class="btn btn-outline-secondary rounded-0" data-seccion="bitacora">BITÁCORA</button>
             </div>
 
             <div id="alertaPanel"></div>
@@ -148,6 +150,19 @@
                             <tr><th>NOMBRE</th><th>CORREO</th><th>TELÉFONO</th><th>NIVEL</th><th>ROL</th><th>ESTADO</th><th>REGISTRO</th></tr>
                         </thead>
                         <tbody id="tablaClientes"><tr><td colspan="7">Cargando clientes…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            <!-- ===== BITÁCORA ===== -->
+            <section data-panel="bitacora" hidden>
+                <h1 class="h2 mb-1">BITÁCORA DE CAMBIOS</h1>
+                <p class="text-secondary small mb-3">Cada alta, cambio o baja de productos queda registrada con quién la hizo y el valor anterior y nuevo.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr><th>FECHA</th><th>USUARIO</th><th>PRODUCTO</th><th>ACCIÓN</th><th>CAMPO</th><th>ANTES</th><th>DESPUÉS</th></tr>
+                        </thead>
+                        <tbody id="tablaBitacora"><tr><td colspan="7">Cargando bitácora…</td></tr></tbody>
                     </table>
                 </div>
             </section>
