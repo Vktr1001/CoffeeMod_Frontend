@@ -1,5 +1,9 @@
 // Panel de administración conectado al backend (Spring Boot + MySQL)
 import { getJSON, postJSON, putJSON, deleteJSON, subirArchivo } from '../services/api.js';
+import { obtenerSesion } from '../services/sesion.js';
+
+// Se manda el id del admin para que el backend registre quién hizo cada cambio en la bitácora
+const conUsuario = (ruta) => `${ruta}?usuarioId=${obtenerSesion()?.id ?? ''}`;
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
@@ -10,6 +14,7 @@ let marcas = [];
 let pedidos = [];
 let usuarios = [];
 let estados = [];
+let bitacora = [];
 let editandoId = null; // null = producto nuevo
 let archivoElegido = null; // foto nueva que todavía no se sube
 
@@ -148,7 +153,7 @@ document.getElementById('tablaProductos').addEventListener('click', async (event
     if (borrar) {
         const producto = productos.find((p) => String(p.id) === borrar.dataset.borrar);
         if (!producto || !confirm(`¿Quitar "${producto.nombre}" de la tienda?`)) return;
-        const { ok, datos } = await deleteJSON(`/productos/${producto.id}`);
+        const { ok, datos } = await deleteJSON(conUsuario(`/productos/${producto.id}`));
         if (!ok) {
             alertaEn('alertaPanel', 'danger', escapar(datos?.error) || 'No se pudo borrar el producto.');
             return;
@@ -255,8 +260,8 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
 
     try {
         const { ok, datos: respuesta } = editandoId
-            ? await putJSON(`/productos/${editandoId}`, producto)
-            : await postJSON('/productos', producto);
+            ? await putJSON(conUsuario(`/productos/${editandoId}`), producto)
+            : await postJSON(conUsuario('/productos'), producto);
 
         if (!ok) {
             alertaEn('alertaProducto', 'danger', escapar(respuesta?.error) || 'No se pudo guardar el producto.');
@@ -327,16 +332,44 @@ function pintarClientes() {
         </tr>`).join('');
 }
 
+// ===== Bitácora =====
+const fechaHora = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+
+function corto(valor) {
+    if (valor === null || valor === undefined || valor === '') return '<span class="text-secondary">—</span>';
+    const texto = String(valor);
+    return escapar(texto.length > 40 ? texto.slice(0, 40) + '…' : texto);
+}
+
+function pintarBitacora() {
+    const tbody = document.getElementById('tablaBitacora');
+    if (!bitacora.length) {
+        tbody.innerHTML = '<tr><td colspan="7">Todavía no hay cambios registrados.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = [...bitacora].sort((a, b) => b.id - a.id).map((c) => `
+        <tr>
+            <td>${c.fechaHora ? fechaHora.format(new Date(c.fechaHora)) : ''}</td>
+            <td>${escapar(c.usuario?.nombre)}</td>
+            <td>${escapar(c.producto?.nombre)}</td>
+            <td>${escapar(capitalizar(c.accion?.nombre || ''))}</td>
+            <td>${corto(c.campo)}</td>
+            <td>${corto(c.valorAnterior)}</td>
+            <td>${corto(c.valorNuevo)}</td>
+        </tr>`).join('');
+}
+
 // ===== Cargar todo desde la API =====
 async function cargarTodo() {
     try {
-        [productos, categorias, marcas, pedidos, usuarios, estados] = await Promise.all([
+        [productos, categorias, marcas, pedidos, usuarios, estados, bitacora] = await Promise.all([
             getJSON('/productos'),
             getJSON('/categorias'),
             getJSON('/marcas'),
             getJSON('/pedidos'),
             getJSON('/usuarios'),
-            getJSON('/estados-pedido')
+            getJSON('/estados-pedido'),
+            getJSON('/bitacora')
         ]);
     } catch (error) {
         console.error(error);
@@ -356,6 +389,7 @@ async function cargarTodo() {
     pintarProductos();
     pintarPedidos();
     pintarClientes();
+    pintarBitacora();
 }
 
 cargarTodo();
